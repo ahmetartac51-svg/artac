@@ -7,7 +7,9 @@ local plr=P.LocalPlayer
 local pg=plr:WaitForChild("PlayerGui")
 local cam=workspace.CurrentCamera
 
-local SONG_ID="rbxassetid://112255644126256"
+-- İki şarkı ID'si
+local SONG_ID_1="rbxassetid://112255644126256" -- Huss Phonk 1
+local SONG_ID_2="rbxassetid://105000479529169" -- Yeni eklenen şarkı
 
 local A,E,F,C=false,false,false,false
 local Z=false
@@ -32,6 +34,8 @@ local minimized=false
 local currentTab="scripts"
 local phonkSound=nil
 local phonkOn=false
+local song2Sound=nil
+local song2On=false
 local babftAutoBuildConn=nil
 local babftAutoBuildActive=false
 local babftBuildData=nil
@@ -151,7 +155,6 @@ contentPad.PaddingRight=UDim.new(0,8)
 contentPad.PaddingBottom=UDim.new(0,36)
 contentPad.Parent=content
 
--- ALT YAZI (Ctrl ile açılabilir)
 local bottomHint=Instance.new("TextLabel")
 bottomHint.Size=UDim2.new(1,0,0,26)
 bottomHint.Position=UDim2.new(0,0,1,-28)
@@ -880,6 +883,7 @@ wsL=label("Yürüme Hızı: "..WS,"scripts")
 fsL=label("Uçuş Hızı: "..FS,"scripts")
 label("V: Aimbot | T: ESP","scripts")
 
+-- ===== LT2 =====
 lt2SpeedBtn=btn("LT2 Hız + Zıplama: OFF","lt2",function()
     LT2Speed=not LT2Speed
     local ch=plr.Character
@@ -945,6 +949,7 @@ end)
 
 label("LT2: Ağaç keserken Testere/Balta Hızı ve Otomatik Kesme açık olsun.","lt2")
 
+-- ===== BABFT =====
 btn("BoatHub Altın Farmı (Keyless)","babft",function()
     loadstring(game:HttpGet("https://raw.githubusercontent.com/robomohit/BoatHub/main/boathub.lua"))()
 end)
@@ -1013,12 +1018,13 @@ end)
 
 label("BABFT: Build dosyasi icin GitHub'a build.json yukle.","babft")
 
-local phonkBtn=btn("▶ Start (Huss Phonk)","phonk",function()
+-- ===== HUSS PHONK (İKİ ŞARKI) =====
+local phonkBtn=btn("▶ Start (Huss Phonk)", "phonk", function()
     phonkOn=not phonkOn
     if phonkOn then
         if phonkSound then phonkSound:Stop(); phonkSound:Destroy(); phonkSound=nil end
         phonkSound=Instance.new("Sound")
-        phonkSound.SoundId=SONG_ID
+        phonkSound.SoundId=SONG_ID_1
         phonkSound.Volume=3
         phonkSound.Looped=true
         phonkSound.Parent=SoundService
@@ -1030,6 +1036,26 @@ local phonkBtn=btn("▶ Start (Huss Phonk)","phonk",function()
     end
 end)
 
+local song2Btn=btn("▶ Start (Yeni Şarkı)", "phonk", function()
+    song2On=not song2On
+    if song2On then
+        if song2Sound then song2Sound:Stop(); song2Sound:Destroy(); song2Sound=nil end
+        song2Sound=Instance.new("Sound")
+        song2Sound.SoundId=SONG_ID_2
+        song2Sound.Volume=3
+        song2Sound.Looped=true
+        song2Sound.Parent=SoundService
+        song2Sound:Play()
+        setBtnState(song2Btn,true,"■ Stop (Yeni Şarkı)","▶ Start (Yeni Şarkı)")
+    else
+        if song2Sound then song2Sound:Stop(); song2Sound:Destroy(); song2Sound=nil end
+        setBtnState(song2Btn,false,"■ Stop (Yeni Şarkı)","▶ Start (Yeni Şarkı)")
+    end
+end)
+
+label("İki şarkıdan birini başlatabilirsin. Tekrar basınca durur.","phonk")
+
+-- ===== Varsayılan sekme ve görünürlük =====
 for _,child in ipairs(content:GetChildren()) do
     if child:IsA("TextButton") or child:IsA("TextLabel") then
         child.Visible=(child:GetAttribute("Tab")=="scripts")
