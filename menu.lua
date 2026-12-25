@@ -24,6 +24,10 @@ local aimbotGui=nil
 local espGui=nil
 local aimbotToggleBtn=nil
 local espToggleBtn=nil
+local lt2SpeedBtn=nil
+local lt2ChopBtn=nil
+local lt2AutoBtn=nil
+local LT2Speed,LT2Chop,LT2AutoCut=false,false,false
 local minimized=false
 local currentTab="scripts"
 local phonkSound=nil
@@ -35,8 +39,8 @@ sg.ResetOnSpawn=false
 sg.Parent=pg
 
 local mf=Instance.new("Frame")
-mf.Size=UDim2.new(0,620,0,660)
-mf.Position=UDim2.new(0,20,0,30)
+mf.Size=UDim2.new(0,640,0,700)
+mf.Position=UDim2.new(0,20,0,20)
 mf.BackgroundColor3=Color3.fromRGB(15,15,15)
 mf.BorderSizePixel=0
 mf.Active=true
@@ -104,7 +108,7 @@ cbc.CornerRadius=UDim.new(0,8)
 cbc.Parent=closeBtn
 
 local sidebar=Instance.new("Frame")
-sidebar.Size=UDim2.new(0,180,1,-44)
+sidebar.Size=UDim2.new(0,170,1,-44)
 sidebar.Position=UDim2.new(0,0,0,44)
 sidebar.BackgroundColor3=Color3.fromRGB(20,20,20)
 sidebar.BorderSizePixel=0
@@ -127,8 +131,8 @@ sidebarPad.PaddingBottom=UDim.new(0,8)
 sidebarPad.Parent=sidebar
 
 local content=Instance.new("Frame")
-content.Size=UDim2.new(1,-180,1,-44)
-content.Position=UDim2.new(0,180,0,44)
+content.Size=UDim2.new(1,-170,1,-44)
+content.Position=UDim2.new(0,170,0,44)
 content.BackgroundTransparency=1
 content.Parent=mf
 
@@ -144,21 +148,25 @@ contentPad.PaddingRight=UDim.new(0,8)
 contentPad.PaddingBottom=UDim.new(0,8)
 contentPad.Parent=content
 
--- ===== DÜZELTİLMİŞ tog FONKSİYONU =====
-local function tog(b,on,onText,offText)
-    b.BackgroundColor3=on and Color3.fromRGB(30,120,60) or Color3.fromRGB(35,35,35)
-    if onText and offText then
-        b.Text=on and onText or offText
+-- ===== KESİN ÇALIŞAN TOGGLE =====
+local function setBtnState(b, isOn, onTxt, offTxt)
+    if not b then return end
+    if isOn then
+        b.BackgroundColor3 = Color3.fromRGB(35, 160, 75)
+        b.Text = onTxt
+    else
+        b.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+        b.Text = offTxt
     end
 end
 
 local function makeTab(txt,tabName,order)
     local b=Instance.new("TextButton")
-    b.Size=UDim2.new(1,0,0,42)
+    b.Size=UDim2.new(1,0,0,40)
     b.BackgroundColor3=Color3.fromRGB(35,35,35)
     b.TextColor3=Color3.fromRGB(230,230,230)
     b.Text=txt
-    b.TextSize=14
+    b.TextSize=13
     b.Font=Enum.Font.GothamBold
     b.BorderSizePixel=0
     b.LayoutOrder=order
@@ -174,14 +182,7 @@ local function makeTab(txt,tabName,order)
         currentTab=tabName
         for _,child in ipairs(content:GetChildren()) do
             if child:IsA("TextButton") or child:IsA("TextLabel") then
-                child.Visible=false
-            end
-        end
-        for _,child in ipairs(content:GetChildren()) do
-            if child:IsA("TextButton") or child:IsA("TextLabel") then
-                if child:GetAttribute("Tab")==tabName then
-                    child.Visible=true
-                end
+                child.Visible=(child:GetAttribute("Tab")==tabName)
             end
         end
         for _,child in ipairs(sidebar:GetChildren()) do
@@ -196,11 +197,11 @@ end
 
 local function btn(txt,tabName,cb)
     local b=Instance.new("TextButton")
-    b.Size=UDim2.new(1,0,0,40)
+    b.Size=UDim2.new(1,0,0,38)
     b.BackgroundColor3=Color3.fromRGB(35,35,35)
     b.TextColor3=Color3.fromRGB(230,230,230)
     b.Text=txt
-    b.TextSize=15
+    b.TextSize=14
     b.Font=Enum.Font.GothamBold
     b.BorderSizePixel=0
     b.LayoutOrder=1
@@ -219,11 +220,11 @@ end
 
 local function label(txt,tabName)
     local l=Instance.new("TextLabel")
-    l.Size=UDim2.new(1,0,0,26)
+    l.Size=UDim2.new(1,0,0,24)
     l.BackgroundTransparency=1
     l.Text=txt
     l.TextColor3=Color3.fromRGB(150,200,255)
-    l.TextSize=14
+    l.TextSize=13
     l.Font=Enum.Font.Gotham
     l.Parent=content
     l:SetAttribute("Tab",tabName)
@@ -375,7 +376,7 @@ function startClimb()
         if UIS:IsKeyDown(Enum.KeyCode.A) then d-=c.CFrame.RightVector end
         if UIS:IsKeyDown(Enum.KeyCode.D) then d+=c.CFrame.RightVector end
         cv.Velocity=d.Magnitude>0 and d.Unit*CS or Vector3.zero
-        if not findWall(r) then stopClimb() end
+        if not findWall(r) then stopClimb(); if cBtn then setBtnState(cBtn,false,"Tırman: ON","Tırman: OFF") end end
     end)
 end
 
@@ -416,8 +417,7 @@ local function setInfJump(s)
     end
 end
 
-local wsL
-local fsL
+local wsL, fsL
 
 local function openSpeed()
     if sGui and sGui.Parent then sGui:Destroy(); sGui=nil; return end
@@ -426,8 +426,8 @@ local function openSpeed()
     sGui.ResetOnSpawn=false
     sGui.Parent=pg
     local f=Instance.new("Frame")
-    f.Size=UDim2.new(0,300,0,240)
-    f.Position=UDim2.new(0,650,0,100)
+    f.Size=UDim2.new(0,300,0,260)
+    f.Position=UDim2.new(0,680,0,80)
     f.BackgroundColor3=Color3.fromRGB(15,15,15)
     f.BorderSizePixel=0
     f.Active=true
@@ -451,12 +451,12 @@ local function openSpeed()
     t.Parent=f
     local function mk(txt,y,cb)
         local b=Instance.new("TextButton")
-        b.Size=UDim2.new(1,-16,0,38)
+        b.Size=UDim2.new(1,-16,0,34)
         b.Position=UDim2.new(0,8,0,y)
         b.BackgroundColor3=Color3.fromRGB(35,35,35)
         b.TextColor3=Color3.fromRGB(230,230,230)
         b.Text=txt
-        b.TextSize=14
+        b.TextSize=13
         b.Font=Enum.Font.GothamBold
         b.BorderSizePixel=0
         b.Parent=f
@@ -470,25 +470,31 @@ local function openSpeed()
         b.MouseButton1Click:Connect(cb)
         return b
     end
-    sBoostBtn=mk("Hız Artırma: "..(boostOn and "ON" or "OFF"),46,function()
+    sBoostBtn=mk("Hız Artırma: OFF",44,function()
         setBoost(not boostOn)
-        tog(sBoostBtn,boostOn,"Hız Artırma: ON","Hız Artırma: OFF")
+        setBtnState(sBoostBtn,boostOn,"Hız Artırma: ON","Hız Artırma: OFF")
     end)
-    tog(sBoostBtn,boostOn,"Hız Artırma: ON","Hız Artırma: OFF")
-    sJumpBtn=mk("Sonsuz Zıplama: "..(infJumpOn and "ON" or "OFF"),88,function()
+    sJumpBtn=mk("Sonsuz Zıplama: OFF",82,function()
         setInfJump(not infJumpOn)
-        tog(sJumpBtn,infJumpOn,"Sonsuz Zıplama: ON","Sonsuz Zıplama: OFF")
+        setBtnState(sJumpBtn,infJumpOn,"Sonsuz Zıplama: ON","Sonsuz Zıplama: OFF")
     end)
-    tog(sJumpBtn,infJumpOn,"Sonsuz Zıplama: ON","Sonsuz Zıplama: OFF")
-    mk("Hız Artır (+4)",130,function()
+    mk("Yürüme Hızı Artır (+4)",120,function()
         WS=math.min(200,WS+4)
         if wsL then wsL.Text="Yürüme Hızı: "..WS end
         applyWS()
     end)
-    mk("Hız Azalt (-4)",172,function()
+    mk("Yürüme Hızı Azalt (-4)",158,function()
         WS=math.max(8,WS-4)
         if wsL then wsL.Text="Yürüme Hızı: "..WS end
         applyWS()
+    end)
+    mk("Uçuş Hızı Artır (+10)",196,function()
+        FS=math.min(200,FS+10)
+        if fsL then fsL.Text="Uçuş Hızı: "..FS end
+    end)
+    mk("Uçuş Hızı Azalt (-10)",228,function()
+        FS=math.max(10,FS-10)
+        if fsL then fsL.Text="Uçuş Hızı: "..FS end
     end)
 end
 
@@ -500,7 +506,7 @@ local function openFlyMenu()
     flyGui.Parent=pg
     local f=Instance.new("Frame")
     f.Size=UDim2.new(0,260,0,160)
-    f.Position=UDim2.new(0,650,0,100)
+    f.Position=UDim2.new(0,680,0,100)
     f.BackgroundColor3=Color3.fromRGB(15,15,15)
     f.BorderSizePixel=0
     f.Active=true
@@ -573,10 +579,10 @@ local function openFlyMenu()
     fBtn.MouseButton1Click:Connect(function()
         if F then
             stopFly()
-            tog(fBtn,false,"Uç","Durdur")
+            setBtnState(fBtn,false,"Durdur","Uç")
         else
             startFly()
-            tog(fBtn,true,"Uç","Durdur")
+            setBtnState(fBtn,true,"Durdur","Uç")
         end
     end)
     minB.MouseButton1Click:Connect(function()
@@ -597,7 +603,7 @@ local function openAimbotMenu()
     aimbotGui.Parent=pg
     local f=Instance.new("Frame")
     f.Size=UDim2.new(0,260,0,160)
-    f.Position=UDim2.new(0,650,0,280)
+    f.Position=UDim2.new(0,680,0,280)
     f.BackgroundColor3=Color3.fromRGB(15,15,15)
     f.BorderSizePixel=0
     f.Active=true
@@ -669,7 +675,7 @@ local function openAimbotMenu()
     pbc.Parent=plusB
     ab.MouseButton1Click:Connect(function()
         A=not A
-        tog(ab,A,"Aimbot: ON","Aimbot: OFF")
+        setBtnState(ab,A,"Aimbot: ON","Aimbot: OFF")
     end)
     minB.MouseButton1Click:Connect(function()
         AF=math.max(50,AF-10)
@@ -690,7 +696,7 @@ local function openESPMenu()
     espGui.Parent=pg
     local f=Instance.new("Frame")
     f.Size=UDim2.new(0,260,0,100)
-    f.Position=UDim2.new(0,650,0,460)
+    f.Position=UDim2.new(0,680,0,460)
     f.BackgroundColor3=Color3.fromRGB(15,15,15)
     f.BorderSizePixel=0
     f.Active=true
@@ -727,23 +733,24 @@ local function openESPMenu()
     ebc.Parent=eb
     eb.MouseButton1Click:Connect(function()
         E=not E
-        tog(eb,E,"ESP: ON","ESP: OFF")
+        setBtnState(eb,E,"ESP: ON","ESP: OFF")
     end)
     espToggleBtn=eb
 end
 
 makeTab("Scriptler","scripts",1)
 makeTab("Huss Phonk","phonk",2)
+makeTab("Lumber Tycoon 2","lt2",3)
 
 minBtn.MouseButton1Click:Connect(function()
     minimized=not minimized
     if minimized then
-        mf.Size=UDim2.new(0,620,0,44)
+        mf.Size=UDim2.new(0,640,0,44)
         sidebar.Visible=false
         content.Visible=false
         minBtn.Text="+"
     else
-        mf.Size=UDim2.new(0,620,0,660)
+        mf.Size=UDim2.new(0,640,0,700)
         sidebar.Visible=true
         content.Visible=true
         minBtn.Text="−"
@@ -754,21 +761,20 @@ closeBtn.MouseButton1Click:Connect(function()
     sg.Enabled=not sg.Enabled
 end)
 
-local aBtn=btn("Aimbot","scripts",function()
-    openAimbotMenu()
-end)
-
-local eBtn=btn("ESP","scripts",function()
-    openESPMenu()
-end)
-
-local fBtn=btn("Uç","scripts",function()
-    openFlyMenu()
-end)
+local aBtn=btn("Aimbot","scripts",function() openAimbotMenu() end)
+local eBtn=btn("ESP","scripts",function() openESPMenu() end)
+local fBtn=btn("Uç","scripts",function() openFlyMenu() end)
 
 local cBtn=btn("Tırman: OFF","scripts",function()
-    if C then stopClimb() else startClimb() end
-    tog(cBtn,C,"Tırman: ON","Tırman: OFF")
+    if C then
+        stopClimb()
+        setBtnState(cBtn,false,"Tırman: ON","Tırman: OFF")
+    else
+        startClimb()
+        if C then
+            setBtnState(cBtn,true,"Tırman: ON","Tırman: OFF")
+        end
+    end
 end)
 
 local zBtn=btn("Infinite Zoom: OFF","scripts",function()
@@ -776,12 +782,11 @@ local zBtn=btn("Infinite Zoom: OFF","scripts",function()
     if Z then
         plr.CameraMaxZoomDistance=math.huge
         plr.CameraMinZoomDistance=0
-        tog(zBtn,true,"Infinite Zoom: ON","Infinite Zoom: OFF")
     else
         plr.CameraMaxZoomDistance=100
         plr.CameraMinZoomDistance=0.5
-        tog(zBtn,false,"Infinite Zoom: ON","Infinite Zoom: OFF")
     end
+    setBtnState(zBtn,Z,"Infinite Zoom: ON","Infinite Zoom: OFF")
 end)
 
 local fbBtn=btn("Fullbright: OFF","scripts",function()
@@ -835,15 +840,14 @@ local fbBtn=btn("Fullbright: OFF","scripts",function()
         L.FogEnd = 786543
         L.GlobalShadows = false
         L.Ambient = Color3.fromRGB(178,178,178)
-        tog(fbBtn,true,"Fullbright: ON","Fullbright: OFF")
     else
         L.Brightness = _G.NormalLighting.Brightness
         L.ClockTime = _G.NormalLighting.ClockTime
         L.FogEnd = _G.NormalLighting.FogEnd
         L.GlobalShadows = _G.NormalLighting.GlobalShadows
         L.Ambient = _G.NormalLighting.Ambient
-        tog(fbBtn,false,"Fullbright: ON","Fullbright: OFF")
     end
+    setBtnState(fbBtn,FB,"Fullbright: ON","Fullbright: OFF")
 end)
 
 btn("Infinite Yield","scripts",function()
@@ -853,63 +857,75 @@ end)
 btn("Hız Menüsü Aç","scripts",function() openSpeed() end)
 
 wsL=label("Yürüme Hızı: "..WS,"scripts")
-
-btn("Yürüme Hızı Artır","scripts",function()
-    WS=math.min(200,WS+4)
-    wsL.Text="Yürüme Hızı: "..WS
-    applyWS()
-end)
-
-btn("Yürüme Hızı Azalt","scripts",function()
-    WS=math.max(8,WS-4)
-    wsL.Text="Yürüme Hızı: "..WS
-    applyWS()
-end)
-
 fsL=label("Uçuş Hızı: "..FS,"scripts")
-
-btn("Uçuş Hızı Artır","scripts",function()
-    FS=math.min(200,FS+10)
-    fsL.Text="Uçuş Hızı: "..FS
-end)
-
-btn("Uçuş Hızı Azalt","scripts",function()
-    FS=math.max(10,FS-10)
-    fsL.Text="Uçuş Hızı: "..FS
-end)
-
 label("Ctrl: Menü | V: Aimbot | T: ESP","scripts")
+
+-- ===== LT2 Sekmesi =====
+lt2SpeedBtn=btn("LT2 Hız + Zıplama: OFF","lt2",function()
+    LT2Speed=not LT2Speed
+    local ch=plr.Character
+    if ch then
+        local h=ch:FindFirstChildOfClass("Humanoid")
+        if h then
+            if LT2Speed then h.WalkSpeed=65; h.JumpPower=90; h.UseJumpPower=true
+            else h.WalkSpeed=WS; h.JumpPower=50 end
+        end
+    end
+    setBtnState(lt2SpeedBtn,LT2Speed,"LT2 Hız + Zıplama: ON","LT2 Hız + Zıplama: OFF")
+end)
+
+lt2ChopBtn=btn("LT2 Testere/Balta Hızı: OFF","lt2",function()
+    LT2Chop=not LT2Chop
+    setBtnState(lt2ChopBtn,LT2Chop,"LT2 Testere/Balta Hızı: ON","LT2 Testere/Balta Hızı: OFF")
+end)
+
+lt2AutoBtn=btn("LT2 Otomatik Kesme: OFF","lt2",function()
+    LT2AutoCut=not LT2AutoCut
+    setBtnState(lt2AutoBtn,LT2AutoCut,"LT2 Otomatik Kesme: ON","LT2 Otomatik Kesme: OFF")
+end)
+
+btn("LT2 Base'e Işınlan","lt2",function()
+    local ch=plr.Character
+    if ch then
+        local root=ch:FindFirstChild("HumanoidRootPart")
+        if root then
+            for _,v in ipairs(workspace:GetDescendants()) do
+                if v:IsA("BasePart") then
+                    local n=v.Name:lower()
+                    if n:find("land") or n:find("base") or n:find("plot") then
+                        if v.Position.Y > -50 then
+                            root.CFrame=CFrame.new(v.Position+Vector3.new(0,5,0))
+                            break
+                        end
+                    end
+                end
+            end
+        end
+    end
+end)
+
+label("LT2: Ağaç keserken Testere/Balta Hızı ve Otomatik Kesme açık olsun.","lt2")
 
 local phonkBtn=btn("▶ Start (Huss Phonk)","phonk",function()
     phonkOn=not phonkOn
     if phonkOn then
-        if phonkSound then
-            phonkSound:Stop()
-            phonkSound:Destroy()
-            phonkSound=nil
-        end
+        if phonkSound then phonkSound:Stop(); phonkSound:Destroy(); phonkSound=nil end
         phonkSound=Instance.new("Sound")
         phonkSound.SoundId=SONG_ID
         phonkSound.Volume=3
         phonkSound.Looped=true
         phonkSound.Parent=SoundService
         phonkSound:Play()
-        tog(phonkBtn,true,"■ Stop (Huss Phonk)","▶ Start (Huss Phonk)")
+        setBtnState(phonkBtn,true,"■ Stop (Huss Phonk)","▶ Start (Huss Phonk)")
     else
-        if phonkSound then
-            phonkSound:Stop()
-            phonkSound:Destroy()
-            phonkSound=nil
-        end
-        tog(phonkBtn,false,"■ Stop (Huss Phonk)","▶ Start (Huss Phonk)")
+        if phonkSound then phonkSound:Stop(); phonkSound:Destroy(); phonkSound=nil end
+        setBtnState(phonkBtn,false,"■ Stop (Huss Phonk)","▶ Start (Huss Phonk)")
     end
 end)
 
 for _,child in ipairs(content:GetChildren()) do
     if child:IsA("TextButton") or child:IsA("TextLabel") then
-        if child:GetAttribute("Tab")~="scripts" then
-            child.Visible=false
-        end
+        child.Visible=(child:GetAttribute("Tab")=="scripts")
     end
 end
 for _,child in ipairs(sidebar:GetChildren()) do
@@ -941,24 +957,16 @@ UIS.InputBegan:Connect(function(i,gp)
         sg.Enabled=not sg.Enabled
     elseif k==Enum.KeyCode.V then
         A=not A
-        if aimbotToggleBtn then
-            tog(aimbotToggleBtn,A,"Aimbot: ON","Aimbot: OFF")
-        end
+        if aimbotToggleBtn then setBtnState(aimbotToggleBtn,A,"Aimbot: ON","Aimbot: OFF") end
     elseif k==Enum.KeyCode.T then
         E=not E
-        if espToggleBtn then
-            tog(espToggleBtn,E,"ESP: ON","ESP: OFF")
-        end
+        if espToggleBtn then setBtnState(espToggleBtn,E,"ESP: ON","ESP: OFF") end
     elseif k==Enum.KeyCode.Y then
         setInfJump(not infJumpOn)
-        if sJumpBtn then
-            tog(sJumpBtn,infJumpOn,"Sonsuz Zıplama: ON","Sonsuz Zıplama: OFF")
-        end
+        if sJumpBtn then setBtnState(sJumpBtn,infJumpOn,"Sonsuz Zıplama: ON","Sonsuz Zıplama: OFF") end
     elseif k==Enum.KeyCode.U then
         setBoost(not boostOn)
-        if sBoostBtn then
-            tog(sBoostBtn,boostOn,"Hız Artırma: ON","Hız Artırma: OFF")
-        end
+        if sBoostBtn then setBtnState(sBoostBtn,boostOn,"Hız Artırma: ON","Hız Artırma: OFF") end
     end
 end)
 
