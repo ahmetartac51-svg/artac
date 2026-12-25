@@ -32,8 +32,6 @@ local minimized=false
 local currentTab="scripts"
 local phonkSound=nil
 local phonkOn=false
-
--- BABFT değişkenleri
 local babftAutoBuildConn=nil
 local babftAutoBuildActive=false
 local babftBuildData=nil
@@ -44,8 +42,8 @@ sg.ResetOnSpawn=false
 sg.Parent=pg
 
 local mf=Instance.new("Frame")
-mf.Size=UDim2.new(0,640,0,700)
-mf.Position=UDim2.new(0,20,0,20)
+mf.Size=UDim2.new(0,640,0,720)
+mf.Position=UDim2.new(0,20,0,10)
 mf.BackgroundColor3=Color3.fromRGB(15,15,15)
 mf.BorderSizePixel=0
 mf.Active=true
@@ -150,8 +148,23 @@ local contentPad=Instance.new("UIPadding")
 contentPad.PaddingTop=UDim.new(0,8)
 contentPad.PaddingLeft=UDim.new(0,8)
 contentPad.PaddingRight=UDim.new(0,8)
-contentPad.PaddingBottom=UDim.new(0,8)
+contentPad.PaddingBottom=UDim.new(0,36)
 contentPad.Parent=content
+
+-- ALT YAZI (Ctrl ile açılabilir)
+local bottomHint=Instance.new("TextLabel")
+bottomHint.Size=UDim2.new(1,0,0,26)
+bottomHint.Position=UDim2.new(0,0,1,-28)
+bottomHint.BackgroundColor3=Color3.fromRGB(20,20,20)
+bottomHint.BorderSizePixel=0
+bottomHint.Text="Ctrl İle Açılabilir"
+bottomHint.TextColor3=Color3.fromRGB(130,180,255)
+bottomHint.TextSize=12
+bottomHint.Font=Enum.Font.GothamBold
+bottomHint.Parent=mf
+local bhc=Instance.new("UICorner")
+bhc.CornerRadius=UDim.new(0,8)
+bhc.Parent=bottomHint
 
 local function setBtnState(b, isOn, onTxt, offTxt)
     if not b then return end
@@ -753,11 +766,13 @@ minBtn.MouseButton1Click:Connect(function()
         mf.Size=UDim2.new(0,640,0,44)
         sidebar.Visible=false
         content.Visible=false
+        bottomHint.Visible=false
         minBtn.Text="+"
     else
-        mf.Size=UDim2.new(0,640,0,700)
+        mf.Size=UDim2.new(0,640,0,720)
         sidebar.Visible=true
         content.Visible=true
+        bottomHint.Visible=true
         minBtn.Text="−"
     end
 end)
@@ -863,7 +878,7 @@ btn("Hız Menüsü Aç","scripts",function() openSpeed() end)
 
 wsL=label("Yürüme Hızı: "..WS,"scripts")
 fsL=label("Uçuş Hızı: "..FS,"scripts")
-label("Ctrl: Menü | V: Aimbot | T: ESP","scripts")
+label("V: Aimbot | T: ESP","scripts")
 
 lt2SpeedBtn=btn("LT2 Hız + Zıplama: OFF","lt2",function()
     LT2Speed=not LT2Speed
@@ -930,7 +945,6 @@ end)
 
 label("LT2: Ağaç keserken Testere/Balta Hızı ve Otomatik Kesme açık olsun.","lt2")
 
--- ===== BABFT SEKME DÜĞMELERİ =====
 btn("BoatHub Altın Farmı (Keyless)","babft",function()
     loadstring(game:HttpGet("https://raw.githubusercontent.com/robomohit/BoatHub/main/boathub.lua"))()
 end)
@@ -954,7 +968,6 @@ btn("AutoBuild - Yapı Dosyasını Yükle","babft",function()
         return
     end
     babftAutoBuildActive=true
-    -- GitHub'daki build dosyasını oku (kendi repo linkini buraya koy)
     local buildUrl="https://raw.githubusercontent.com/ahmetartac51-svg/artac/main/build.json"
     local ok,data=pcall(function() return game:HttpGet(buildUrl) end)
     if not ok or not data then
@@ -984,8 +997,6 @@ btn("AutoBuild - Yapı Dosyasını Yükle","babft",function()
         local blk=babftBuildData.blocks[idx]
         if blk and blk.position then
             local pos=root.Position+Vector3.new(blk.position.x or 0, blk.position.y or 0, blk.position.z or 0)
-            -- Burada gerçek inşa mantığı oyunun araçlarına göre çağrılmalı
-            -- Örnek: firetouchinterest veya oyunun build remote'u
         end
     end)
 end)
