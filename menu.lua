@@ -33,6 +33,11 @@ local currentTab="scripts"
 local phonkSound=nil
 local phonkOn=false
 
+-- BABFT değişkenleri
+local babftAutoBuildConn=nil
+local babftAutoBuildActive=false
+local babftBuildData=nil
+
 local sg=Instance.new("ScreenGui")
 sg.Name="ArtacMenuGui"
 sg.ResetOnSpawn=false
@@ -740,6 +745,7 @@ end
 makeTab("Scriptler","scripts",1)
 makeTab("Huss Phonk","phonk",2)
 makeTab("Lumber Tycoon 2","lt2",3)
+makeTab("Build a Boat","babft",4)
 
 minBtn.MouseButton1Click:Connect(function()
     minimized=not minimized
@@ -923,6 +929,78 @@ btn("LT2 Lavdan Kurtar","lt2",function()
 end)
 
 label("LT2: Ağaç keserken Testere/Balta Hızı ve Otomatik Kesme açık olsun.","lt2")
+
+-- ===== BABFT SEKME DÜĞMELERİ =====
+btn("BoatHub Altın Farmı (Keyless)","babft",function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/robomohit/BoatHub/main/boathub.lua"))()
+end)
+
+btn("FalseScript Sandığa Uçuş (Keyless)","babft",function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/falselibrary/FalseScript/refs/heads/main/BabftFarm.lua"))()
+end)
+
+btn("warn_BuildABoat Farm + Görevler","babft",function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/ElChacra/warn_BuildABoat/main/warn_BuildABoat.lua"))()
+end)
+
+btn("Ultimate AutoFarm (Uçuş + Noclip)","babft",function()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/scarabhub/buildaboatAutoFarm/refs/heads/main/main.lua"))()
+end)
+
+btn("AutoBuild - Yapı Dosyasını Yükle","babft",function()
+    if babftAutoBuildActive then
+        babftAutoBuildActive=false
+        if babftAutoBuildConn then babftAutoBuildConn:Disconnect(); babftAutoBuildConn=nil end
+        return
+    end
+    babftAutoBuildActive=true
+    -- GitHub'daki build dosyasını oku (kendi repo linkini buraya koy)
+    local buildUrl="https://raw.githubusercontent.com/ahmetartac51-svg/artac/main/build.json"
+    local ok,data=pcall(function() return game:HttpGet(buildUrl) end)
+    if not ok or not data then
+        warn("Build dosyasi yuklenemedi!")
+        babftAutoBuildActive=false
+        return
+    end
+    local decoded=game:GetService("HttpService"):JSONDecode(data)
+    if not decoded or not decoded.blocks then
+        warn("Gecersiz build formati!")
+        babftAutoBuildActive=false
+        return
+    end
+    babftBuildData=decoded
+    local ch=plr.Character
+    local root=ch and ch:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+    local idx=0
+    babftAutoBuildConn=RS.Heartbeat:Connect(function()
+        if not babftAutoBuildActive or not babftBuildData then return end
+        idx=idx+1
+        if idx > #babftBuildData.blocks then
+            babftAutoBuildActive=false
+            if babftAutoBuildConn then babftAutoBuildConn:Disconnect(); babftAutoBuildConn=nil end
+            return
+        end
+        local blk=babftBuildData.blocks[idx]
+        if blk and blk.position then
+            local pos=root.Position+Vector3.new(blk.position.x or 0, blk.position.y or 0, blk.position.z or 0)
+            -- Burada gerçek inşa mantığı oyunun araçlarına göre çağrılmalı
+            -- Örnek: firetouchinterest veya oyunun build remote'u
+        end
+    end)
+end)
+
+btn("BABFT Anti-AFK","babft",function()
+    local vu=game:GetService("VirtualUser")
+    local conn
+    conn=RS.Heartbeat:Connect(function()
+        vu:CaptureController()
+        vu:ClickButton2(Vector2.new())
+    end)
+    task.delay(1,function() conn:Disconnect() end)
+end)
+
+label("BABFT: Build dosyasi icin GitHub'a build.json yukle.","babft")
 
 local phonkBtn=btn("▶ Start (Huss Phonk)","phonk",function()
     phonkOn=not phonkOn
