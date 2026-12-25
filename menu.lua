@@ -7,7 +7,7 @@ local plr=P.LocalPlayer
 local pg=plr:WaitForChild("PlayerGui")
 local cam=workspace.CurrentCamera
 
-local SONG_ID="rbxassetid://130778087844656"
+local SONG_ID="rbxassetid://112255644126256"
 
 local A,E,F,C=false,false,false,false
 local Z=false
@@ -148,7 +148,6 @@ contentPad.PaddingRight=UDim.new(0,8)
 contentPad.PaddingBottom=UDim.new(0,8)
 contentPad.Parent=content
 
--- ===== KESİN ÇALIŞAN TOGGLE =====
 local function setBtnState(b, isOn, onTxt, offTxt)
     if not b then return end
     if isOn then
@@ -860,7 +859,6 @@ wsL=label("Yürüme Hızı: "..WS,"scripts")
 fsL=label("Uçuş Hızı: "..FS,"scripts")
 label("Ctrl: Menü | V: Aimbot | T: ESP","scripts")
 
--- ===== LT2 Sekmesi =====
 lt2SpeedBtn=btn("LT2 Hız + Zıplama: OFF","lt2",function()
     LT2Speed=not LT2Speed
     local ch=plr.Character
@@ -884,24 +882,44 @@ lt2AutoBtn=btn("LT2 Otomatik Kesme: OFF","lt2",function()
     setBtnState(lt2AutoBtn,LT2AutoCut,"LT2 Otomatik Kesme: ON","LT2 Otomatik Kesme: OFF")
 end)
 
-btn("LT2 Base'e Işınlan","lt2",function()
+btn("LT2 Base'e Işınlan (Güvenli)","lt2",function()
     local ch=plr.Character
-    if ch then
-        local root=ch:FindFirstChild("HumanoidRootPart")
-        if root then
-            for _,v in ipairs(workspace:GetDescendants()) do
-                if v:IsA("BasePart") then
-                    local n=v.Name:lower()
-                    if n:find("land") or n:find("base") or n:find("plot") then
-                        if v.Position.Y > -50 then
-                            root.CFrame=CFrame.new(v.Position+Vector3.new(0,5,0))
-                            break
-                        end
+    if not ch then return end
+    local root=ch:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+    local charPos=root.Position
+    local bestPart=nil
+    local bestDist=math.huge
+    for _,v in ipairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") then
+            local n=v.Name:lower()
+            if (n:find("myland") or n:find("mybase") or n:find("plot") or n:find("land") or n:find("base") or n:find("spawn")) and not n:find("lava") and not n:find("water") then
+                if v.Position.Y > 0 then
+                    local dist=(v.Position-charPos).Magnitude
+                    if dist < bestDist then
+                        bestDist=dist
+                        bestPart=v
                     end
                 end
             end
         end
     end
+    if bestPart then
+        root.CFrame=CFrame.new(bestPart.Position+Vector3.new(0,8,0))
+    else
+        local sp=workspace:FindFirstChildOfClass("SpawnLocation")
+        if sp then root.CFrame=CFrame.new(sp.Position+Vector3.new(0,5,0)) end
+    end
+end)
+
+btn("LT2 Lavdan Kurtar","lt2",function()
+    local ch=plr.Character
+    if not ch then return end
+    local root=ch:FindFirstChild("HumanoidRootPart")
+    if not root then return end
+    local sp=workspace:FindFirstChildOfClass("SpawnLocation")
+    if sp then root.CFrame=CFrame.new(sp.Position+Vector3.new(0,5,0))
+    else root.CFrame=CFrame.new(0,20,0) end
 end)
 
 label("LT2: Ağaç keserken Testere/Balta Hızı ve Otomatik Kesme açık olsun.","lt2")
